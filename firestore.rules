@@ -1,0 +1,63 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['userId', 'displayName', 'email', 'loginMethod', 'createdAt']) &&
+             data.userId is string &&
+             data.displayName is string &&
+             data.displayName.size() <= 100 &&
+             data.email is string &&
+             data.email.size() <= 100 &&
+             data.loginMethod in ['email', 'google', 'facebook'] &&
+             data.createdAt == request.time;
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function getUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isMentor() {
+      return isSignedIn() && (getUserRole() == 'mentor' || getUserRole() == 'dev');
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId);
+    }
+
+    match /projects/{projectId} {
+      allow read: if isSignedIn();
+      allow create: if isMentor();
+      allow update, delete: if isMentor() && resource.data.creatorId == request.auth.uid;
+    }
+
+    match /submissions/{subId} {
+      // subId is userId_projectId
+      allow read: if isSignedIn() && (
+        resource.data.userId == request.auth.uid || 
+        get(/databases/$(database)/documents/projects/$(resource.data.projectId)).data.creatorId == request.auth.uid
+      );
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isSignedIn() && (
+        (resource.data.userId == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['content', 'notes', 'updatedAt'])) ||
+        (get(/databases/$(database)/documents/projects/$(resource.data.projectId)).data.creatorId == request.auth.uid && 
+         request.resource.data.diff(resource.data).affectedKeys().hasAny(['grade', 'feedback', 'status', 'updatedAt']))
+      );
+    }
+  }
+}

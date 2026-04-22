@@ -1,0 +1,70 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User account information and roles",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "enum": ["user", "mentor", "dev"] },
+        "nim": { "type": "string", "description": "NIM for dev team members" },
+        "isPremium": { "type": "boolean" },
+        "subscriptionPlan": { "type": "string" },
+        "subscriptionEnd": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "role", "createdAt"]
+    },
+    "Project": {
+      "title": "Short Project",
+      "description": "Short project or task created by mentors/devs",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "goal": { "type": "string" },
+        "todo": { "type": "array", "items": { "type": "string" } },
+        "category": { "type": "string", "enum": ["Design", "Marketing", "Writing", "Business", "Tech"] },
+        "deadline": { "type": "string", "format": "date-time" },
+        "creatorId": { "type": "string" },
+        "creatorName": { "type": "string" },
+        "creatorRole": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "category", "deadline", "creatorId"]
+    },
+    "Submission": {
+      "title": "Project Submission",
+      "description": "Work submitted by users for a specific project",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string" },
+        "userId": { "type": "string" },
+        "status": { "type": "string", "enum": ["in-progress", "completed"] },
+        "progress": { "type": "number", "description": "Percentage completion (0-100)" },
+        "content": { "type": "string", "description": "URL or text of the work" },
+        "feedback": { "type": "string" },
+        "grade": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "userId", "status"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "projects/{projectId}": {
+      "schema": "Project",
+      "description": "Available projects"
+    },
+    "submissions/{submissionId}": {
+      "schema": "Submission",
+      "description": "User project submissions and progress"
+    }
+  }
+}
