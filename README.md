@@ -1,1 +1,1 @@
-
+PortoSkill adalah platform berbasis web yang dirancang untuk membantu pengguna, terutama pelajar dan freshgraduate, dalam menemukan minat dan mengembangkan keterampilan melalui simulasi proyek yang menyerupai dunia kerja nyata. Website ini tidak hanya fokus pada pembelajaran teori, tetapi juga memberikan pengalaman praktik langsung melalui sistem
